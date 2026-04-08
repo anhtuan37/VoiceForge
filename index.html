@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>VoiceForge v2.0</title>
+<style>
+:root {
+  --bg:#F5F6FA;--bg2:#fff;--bg3:#F9FAFB;
+  --border:#E5E7EB;--border2:#D1D5DB;
+  --text:#1a1a2e;--text2:#374151;--text3:#6B7280;--text4:#9CA3AF;
+  --primary:#6366F1;--primary2:#4F46E5;--primary-bg:#EEF2FF;--primary-border:#C7D2FE;
+  --success:#10B981;--success-bg:#F0FDF4;--success-border:#6EE7B7;
+  --danger:#EF4444;--danger-bg:#FEE2E2;--danger-border:#FCA5A5;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --radius:8px;
+}
+body.dark {
+  --bg:#0F1117;--bg2:#1A1D2E;--bg3:#252838;
+  --border:#2D3148;--border2:#3D4166;
+  --text:#E5E7EB;--text2:#D1D5DB;--text3:#9CA3AF;--text4:#6B7280;
+  --primary:#818CF8;--primary2:#6366F1;--primary-bg:#1E1F3B;--primary-border:#3730A3;
+  --success:#34D399;--success-bg:#0D2818;--success-border:#065F46;
+  --shadow:0 1px 3px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Segoe UI',sans-serif;font-size:13px;
+  background:var(--bg);color:var(--text);overflow:hidden;transition:background .2s,color .2s;}
+.app{display:flex;flex-direction:column;height:100vh;}
+
+/* Titlebar */
+.tb{height:40px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;}
+.tb-logo{display:flex;align-items:center;gap:8px;}
+.tb-name{font-size:14px;font-weight:800;color:var(--primary);letter-spacing:-.3px;}
+.tb-ver{font-size:10.5px;color:var(--text4);background:var(--bg3);
+  border:1px solid var(--border);border-radius:100px;padding:1px 7px;}
+.tb-sp{flex:1;}
+.tb-gpu{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;}
+.tb-gpu-dot{width:6px;height:6px;border-radius:50%;background:var(--danger);}
+.tb-gpu-dot.on{background:var(--success);}
+select.tb-sel{height:26px;border:1px solid var(--border);border-radius:6px;
+  padding:0 7px;font-size:11.5px;background:var(--bg3);color:var(--text);cursor:pointer;outline:none;}
+button.tb-theme{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;
+  background:var(--bg3);color:var(--text3);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+button.tb-theme:hover{background:var(--primary-bg);}
+
+/* Tabs */
+.tabs{height:40px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:end;padding:0 14px;flex-shrink:0;}
+button.tab{height:36px;padding:0 16px;border:none;background:transparent;
+  font-size:12.5px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;
+  font-family:inherit;transition:color .15s;}
+button.tab:hover{color:var(--text2);}
+button.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;}
+
+/* Content */
+.content{flex:1;display:flex;min-height:0;}
+
+/* Left panel */
+.left{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-width:0;overflow:hidden;}
+.ta-wrap{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;flex-direction:column;transition:border-color .15s;}
+.ta-wrap:focus-within{border-color:var(--primary);}
+textarea{flex:1;border:none;outline:none;padding:12px;font-size:13px;line-height:1.75;
+  resize:none;font-family:inherit;background:transparent;color:var(--text);}
+textarea::placeholder{color:var(--text4);}
+.ta-foot{height:30px;border-top:1px solid var(--border);display:flex;align-items:center;
+  padding:0 12px;gap:10px;}
+.ta-foot span{font-size:11px;color:var(--text4);}
+button.ta-clear{font-size:11px;color:var(--text4);background:none;border:none;cursor:pointer;}
+button.ta-clear:hover{color:var(--danger);}
+
+/* SRT preview */
+.srt-preview{background:var(--primary-bg);border:1px solid var(--primary-border);
+  border-radius:var(--radius);padding:10px 12px;display:none;}
+.srt-preview-t{font-size:11px;font-weight:600;color:var(--primary);margin-bottom:5px;}
+.srt-preview-body{font-size:12px;color:var(--text2);line-height:1.6;
+  max-height:100px;overflow-y:auto;white-space:pre-wrap;}
+
+/* SRT file upload */
+.srt-upload{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.srt-upload-name{flex:1;font-size:12px;color:var(--text3);
+  background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:0 10px;height:28px;display:flex;align-items:center;}
+button.srt-upload-btn{height:28px;padding:0 12px;background:var(--primary);border:none;
+  border-radius:6px;color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+/* Audio bar */
+.audio-bar{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+  padding:8px 12px;display:none;align-items:center;gap:10px;}
+.audio-bar.show{display:flex;}
+button.ab-play{width:30px;height:30px;background:var(--primary);border:none;border-radius:50%;
+  cursor:pointer;color:#fff;font-size:14px;flex-shrink:0;}
+.ab-name{flex:1;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+button.ab-dl{background:none;border:1px solid var(--border);border-radius:5px;
+  padding:3px 10px;cursor:pointer;font-size:11px;color:var(--text3);}
+button.ab-dl:hover{border-color:var(--primary);color:var(--primary);}
+
+/* Bottom bar */
+.bot{height:38px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;padding:0 10px;gap:8px;flex-shrink:0;}
+.bot label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text3);cursor:pointer;}
+.bot input[type=checkbox]{accent-color:var(--primary);cursor:pointer;}
+.bot-sep{width:1px;height:16px;background:var(--border);}
+.bot-sp{flex:1;}
+button.bot-path{display:flex;align-items:center;gap:6px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;padding:0 10px;height:26px;
+  cursor:pointer;color:var(--text3);font-size:11px;font-family:inherit;max-width:200px;}
+button.bot-path:hover{border-color:var(--primary);}
+.bot-path-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+select.bot-fmt{height:26px;border:1px solid var(--border);border-radius:6px;
+  padding:0 6px;font-size:11.5px;background:var(--bg2);color:var(--text);cursor:pointer;outline:none;}
+
+/* Clone Voice tab */
+.cv-tab{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;overflow-y:auto;}
+.cv-header{display:flex;align-items:center;justify-content:space-between;}
+.cv-title{font-size:13px;font-weight:700;color:var(--text);}
+button.cv-add{height:32px;padding:0 14px;background:var(--primary);border:none;
+  border-radius:7px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+button.cv-add:hover{background:var(--primary2);}
+.cv-info{background:var(--primary-bg);border:1px solid var(--primary-border);
+  border-radius:var(--radius);padding:12px 14px;}
+.cv-info-t{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:4px;}
+.cv-info-b{font-size:11.5px;color:var(--text3);line-height:1.6;}
+.cv-list{display:flex;flex-direction:column;gap:6px;}
+.cv-item{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:var(--radius);border:1.5px solid var(--border);background:var(--bg3);cursor:pointer;
+  transition:border-color .15s,background .15s;}
+.cv-item:hover{border-color:var(--primary-border);}
+.cv-item.active{border-color:var(--primary);background:var(--primary-bg);}
+.cv-ic{font-size:20px;flex-shrink:0;}
+.cv-info2{flex:1;min-width:0;}
+.cv-item-name{font-size:12.5px;font-weight:600;color:var(--text);}
+.cv-item-sub{font-size:10.5px;color:var(--text4);margin-top:2px;}
+.cv-item-active{font-size:11px;font-weight:700;color:var(--primary);}
+button.cv-del{background:none;border:none;cursor:pointer;color:var(--text4);font-size:16px;padding:2px;}
+button.cv-del:hover{color:var(--danger);}
+
+/* Placeholder tabs */
+.ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.ph-ic{font-size:40px;}
+.ph-t{font-size:14px;font-weight:600;color:var(--text3);}
+.ph-s{font-size:12px;color:var(--text4);}
+
+/* Right panel */
+.right{width:272px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;}
+.rp{padding:8px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.rl{font-size:10.5px;font-weight:700;color:var(--text4);letter-spacing:.5px;
+  text-transform:uppercase;margin-bottom:6px;}
+/* Mode toggle */
+.mode-tg{display:flex;background:var(--bg3);border-radius:7px;padding:2px;gap:2px;
+  border:1px solid var(--border);}
+button.mode-btn{flex:1;height:28px;border:none;border-radius:5px;font-size:12px;
+  cursor:pointer;font-family:inherit;color:var(--text3);background:transparent;font-weight:500;}
+button.mode-btn.active{background:var(--primary);color:#fff;font-weight:600;}
+/* Selects */
+.lang-row{display:flex;gap:6px;}
+select.rsel{flex:1;height:30px;border:1px solid var(--border);border-radius:6px;
+  padding:0 7px;font-size:12px;background:var(--bg2);color:var(--text);
+  cursor:pointer;font-family:inherit;outline:none;}
+select.rsel:focus{border-color:var(--primary);}
+.voice-row{display:flex;gap:6px;align-items:center;}
+button.prev-btn{width:32px;height:30px;background:var(--primary);border:none;
+  border-radius:6px;cursor:pointer;color:#fff;font-size:14px;flex-shrink:0;}
+button.prev-btn:hover{background:var(--primary2);}
+/* Sliders */
+.srow{margin-bottom:9px;}
+.srow:last-child{margin-bottom:0;}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sname{font-size:11.5px;color:var(--text3);}
+.sval{font-size:12px;font-weight:700;color:var(--primary);
+  width:38px;height:18px;border:1px solid var(--primary-border);
+  border-radius:4px;background:var(--primary-bg);
+  text-align:center;font-family:inherit;outline:none;
+  padding:0 3px;cursor:text;transition:border-color .15s;}
+.sval:focus{border-color:var(--primary);}
+input[type=number].sval::-webkit-inner-spin-button,
+input[type=number].sval::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=range]{width:100%;height:3px;-webkit-appearance:none;
+  background:var(--border);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+  background:var(--primary);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+/* Steps */
+.steps-row{display:flex;gap:5px;margin-bottom:8px;}
+button.step-btn{flex:1;height:26px;border:1.5px solid var(--border);border-radius:6px;
+  background:var(--bg3);font-size:11px;font-weight:600;color:var(--text3);
+  cursor:pointer;font-family:inherit;transition:all .15s;}
+button.step-btn.active{border-color:var(--primary);background:var(--primary-bg);color:var(--primary);}
+/* Clone voice list in panel */
+.cv-panel-list{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto;}
+.cv-panel-item{display:flex;align-items:center;gap:8px;padding:7px 10px;
+  border-radius:6px;border:1.5px solid var(--border);background:var(--bg3);cursor:pointer;transition:all .15s;}
+.cv-panel-item:hover{border-color:var(--primary-border);}
+.cv-panel-item.active{border-color:var(--primary);background:var(--primary-bg);}
+.cv-panel-name{flex:1;font-size:12px;font-weight:600;color:var(--text2);}
+.cv-panel-check{font-size:14px;font-weight:700;color:var(--primary);}
+/* Active voice indicator */
+.av-bar{display:flex;align-items:center;gap:8px;background:var(--success-bg);
+  border:1px solid var(--success-border);border-radius:7px;padding:8px 10px;}
+.av-name{flex:1;font-size:12px;font-weight:600;color:var(--text2);}
+.av-sub{font-size:10px;color:var(--success);}
+button.av-x{background:none;border:none;cursor:pointer;color:var(--text4);font-size:16px;}
+/* Save preset button */
+button.save-preset-btn{width:100%;height:34px;background:linear-gradient(135deg,var(--primary),#8B5CF6);
+  border:none;border-radius:7px;color:#fff;font-size:12.5px;font-weight:700;
+  cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+button.save-preset-btn:hover{opacity:.9;}
+/* Preset cards */
+.pc{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:9px 10px;cursor:pointer;transition:all .15s;position:relative;margin-bottom:5px;}
+.pc:hover{border-color:var(--primary-border);}
+.pc.active{border-color:var(--primary);background:var(--primary-bg);}
+.pc-top{display:flex;align-items:center;gap:7px;margin-bottom:4px;}
+.pc-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;flex-shrink:0;}
+.badge-ai{background:#EDE9FE;color:#7C3AED;}
+.badge-clone{background:#D1FAE5;color:#065F46;}
+body.dark .badge-ai{background:#2D1B69;color:#A78BFA;}
+body.dark .badge-clone{background:#064E3B;color:#34D399;}
+.pc-name{font-size:12px;font-weight:600;color:var(--text2);flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pc.active .pc-name{color:var(--primary);}
+.pc-meta{display:flex;gap:8px;}
+.pc-m{font-size:10px;color:var(--text4);}
+button.pc-del{position:absolute;top:7px;right:7px;background:none;border:none;
+  cursor:pointer;color:var(--text4);font-size:13px;line-height:1;}
+button.pc-del:hover{color:var(--danger);}
+/* Generate */
+.gen-area{padding:10px 14px;background:var(--bg2);flex-shrink:0;}
+
+button.gen-btn{width:100%;height:46px;background:linear-gradient(135deg,#FF6B9D,#C44BC4,#6366F1);
+  border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:800;
+  cursor:pointer;font-family:inherit;position:relative;overflow:hidden;
+  box-shadow:0 4px 15px rgba(99,102,241,.35);}
+button.gen-btn:hover{opacity:.92;}
+button.gen-btn:disabled{cursor:not-allowed;}
+.gen-prog{position:absolute;left:0;top:0;height:100%;background:rgba(255,255,255,.15);
+  width:0%;border-radius:10px;pointer-events:none;}
+.gen-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gen-spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;flex-shrink:0;}
+.gen-pct{font-size:13px;font-weight:600;opacity:.9;}
+
+/* Status bar */
+.sbar{height:22px;background:var(--bg2);border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:14px;flex-shrink:0;}
+.sb-i{font-size:10.5px;color:var(--text4);display:flex;align-items:center;gap:4px;}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:var(--danger);}
+.sb-dot.on{background:var(--success);}
+
+/* Alert */
+.alert{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  padding:9px 20px;border-radius:8px;font-size:12.5px;font-weight:500;z-index:9999;
+  display:none;box-shadow:0 4px 16px rgba(0,0,0,.15);white-space:nowrap;}
+.alert.ok{background:var(--success-bg);color:#065F46;border:1px solid var(--success-border);}
+.alert.err{background:var(--danger-bg);color:#991B1B;border:1px solid var(--danger-border);}
+body.dark .alert.ok{color:var(--success);}
+body.dark .alert.err{color:#FCA5A5;}
+
+/* Modal base */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  visibility:hidden;pointer-events:none;}
+.modal-wrap.open{visibility:visible;pointer-events:auto;}
+.modal-box{background:var(--bg2);border-radius:12px;width:480px;max-width:95vw;
+  max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);border:1px solid var(--border);}
+.modal-hd{background:linear-gradient(135deg,var(--primary),#8B5CF6);padding:14px 18px;
+  border-radius:12px 12px 0 0;display:flex;align-items:center;gap:10px;}
+.modal-hd-t{font-size:14px;font-weight:700;color:#fff;flex:1;}
+button.modal-x{background:rgba(255,255,255,.2);border:none;border-radius:6px;
+  width:28px;height:28px;cursor:pointer;color:#fff;font-size:16px;}
+.modal-body{padding:18px;}
+.f-row{margin-bottom:13px;}
+.f-lbl{display:block;font-size:11px;font-weight:600;color:var(--text3);
+  margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px;}
+.f-inp{width:100%;height:33px;border:1px solid var(--border);border-radius:7px;
+  padding:0 10px;font-size:13px;font-family:inherit;outline:none;
+  background:var(--bg3);color:var(--text);}
+.f-inp:focus{border-color:var(--primary);}
+.f-hint{font-size:10.5px;color:var(--text4);margin-top:3px;}
+.f-file-row{display:flex;gap:8px;}
+.f-fname{flex:1;height:33px;border:1px solid var(--border);border-radius:7px;
+  padding:0 10px;font-size:12px;color:var(--text4);background:var(--bg3);
+  display:flex;align-items:center;}
+button.f-fbtn{height:33px;padding:0 14px;background:var(--primary);border:none;
+  border-radius:7px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:8px;
+  padding-bottom:5px;border-bottom:1px solid var(--primary-border);letter-spacing:.3px;text-transform:uppercase;}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:10px;}
+button.btn-primary{flex:1;height:38px;background:linear-gradient(135deg,var(--primary),#8B5CF6);
+  border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+button.btn-secondary{height:38px;padding:0 20px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg2);font-size:13px;color:var(--text3);
+  cursor:pointer;font-family:inherit;}
+button.btn-secondary:hover{border-color:var(--primary);}
+
+/* Notification modal */
+.notif-box{background:var(--bg2);border-radius:10px;width:320px;box-shadow:0 8px 32px rgba(0,0,0,.2);
+  border:1px solid var(--border);}
+.notif-hd2{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0;}
+.notif-title{font-size:14px;font-weight:700;color:var(--text);}
+.notif-body2{padding:10px 16px 16px;font-size:13px;color:var(--text3);line-height:1.6;}
+.notif-fname{font-size:12px;font-weight:600;color:var(--primary);word-break:break-all;margin-top:4px;}
+.notif-ft2{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--border);}
+button.notif-close{height:34px;padding:0 18px;border:1.5px solid var(--border);
+  border-radius:7px;background:var(--bg2);font-size:13px;color:var(--text2);cursor:pointer;font-family:inherit;}
+button.notif-open{height:34px;padding:0 18px;border:none;border-radius:7px;
+  background:var(--primary);font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;}
+button.notif-open:hover{background:var(--primary2);}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Titlebar -->
+<div class="tb">
+  <div class="tb-logo">
+    <svg width="20" height="20" viewBox="0 0 22 22">
+      <rect width="22" height="22" rx="5" fill="#EEF2FF"/>
+      <rect x="3" y="14" width="3" height="5" rx="1" fill="#EA6F0C"/>
+      <rect x="7" y="10" width="3" height="9" rx="1" fill="#F59235"/>
+      <rect x="11" y="5"  width="3" height="14" rx="1" fill="#6366F1"/>
+      <rect x="15" y="10" width="3" height="9" rx="1" fill="#22C4B0"/>
+    </svg>
+    <span class="tb-name">VoiceForge</span>
+    <span class="tb-ver">v2.0</span>
+  </div>
+  <div class="tb-sp"></div>
+  <div class="tb-gpu">
+    <div class="tb-gpu-dot" id="gpuDot"></div>
+    <span id="gpuTxt">Dang ket noi...</span>
+  </div>
+  <select class="tb-sel" id="tbDevice" onchange="applyDevice()">
+    <option value="cuda" selected>GPU (CUDA)</option>
+    <option value="cpu">CPU</option>
+    <option value="auto">Auto</option>
+  </select>
+  <select class="tb-sel" id="tbDtype" onchange="applyDevice()">
+    <option value="bfloat16" selected>bfloat16</option>
+    <option value="float16">float16</option>
+    <option value="float32">float32</option>
+  </select>
+  <button class="tb-theme" onclick="toggleTheme()" title="Doi giao dien">&#9790;</button>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" id="t0" onclick="showTab(0)">Van ban</button>
+  <button class="tab" id="t1" onclick="showTab(1)">SRT</button>
+  <button class="tab" id="t2" onclick="showTab(2)">Clone Voice</button>
+  <button class="tab" id="t3" onclick="showTab(3)">Hang loat</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Tab 0: Van ban -->
+  <div class="left" id="p0">
+    <div class="ta-wrap">
+      <textarea id="mainText" placeholder="Nhap noi dung van ban tai day..." oninput="updateChar()"></textarea>
+      <div class="ta-foot">
+        <span id="charCount">0 ky tu</span>
+        <div style="flex:1;"></div>
+        <button class="ta-clear" onclick="clearMain()">Xoa</button>
+      </div>
+    </div>
+    <div class="audio-bar" id="audioBar0">
+      <button class="ab-play" onclick="toggleAudio(0)">&#9654;</button>
+      <audio id="audio0"></audio>
+      <span class="ab-name" id="audioName0">output.wav</span>
+      <button class="ab-dl" onclick="dlAudio(0)">Tai xuong</button>
+    </div>
+    <div class="bot">
+      <label><input type="checkbox" id="autoPlay0" checked> Tu dong phat</label>
+      <div class="bot-sep"></div>
+      <div class="bot-sp"></div>
+      <button class="bot-path" onclick="selectFolder()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+        </svg>
+        <span class="bot-path-txt" id="pathTxt">Chon thu muc output</span>
+      </button>
+      <select class="bot-fmt"><option>.wav</option><option>.mp3</option><option>.flac</option></select>
+    </div>
+  </div>
+
+  <!-- Tab 1: SRT -->
+  <div class="left" id="p1" style="display:none;">
+    <div class="srt-upload">
+      <div class="srt-upload-name" id="srtFileName">Chua chon file SRT...</div>
+      <button class="srt-upload-btn" onclick="document.getElementById('srtFileIn').click()">Chon file .srt</button>
+      <input type="file" id="srtFileIn" accept=".srt,.txt" style="display:none" onchange="loadSrtFile(this)">
+    </div>
+    <div class="ta-wrap">
+      <textarea id="srtText" placeholder="Hoac dan noi dung SRT vao day...
+Vi du:
+1
+00:00:00,000 --> 00:00:05,000
+Noi dung can doc...
+
+2
+00:00:05,000 --> 00:00:10,000
+Tiep tuc noi dung..." oninput="parseSRT()"></textarea>
+      <div class="ta-foot">
+        <span id="srtInfo">0 doan · 0 ky tu</span>
+        <div style="flex:1;"></div>
+        <button class="ta-clear" onclick="clearSRT()">Xoa</button>
+      </div>
+    </div>
+    <div class="srt-preview" id="srtPreview">
+      <div class="srt-preview-t">Van ban se doc:</div>
+      <div class="srt-preview-body" id="srtPreviewBody"></div>
+    </div>
+    <div class="audio-bar" id="audioBar1">
+      <button class="ab-play" onclick="toggleAudio(1)">&#9654;</button>
+      <audio id="audio1"></audio>
+      <span class="ab-name" id="audioName1">output.wav</span>
+      <button class="ab-dl" onclick="dlAudio(1)">Tai xuong</button>
+    </div>
+    <div class="bot">
+      <label><input type="checkbox" id="autoPlay1" checked> Tu dong phat</label>
+      <div class="bot-sp"></div>
+      <button class="bot-path" onclick="selectFolder()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+        </svg>
+        <span class="bot-path-txt" id="pathTxt2">Chon thu muc output</span>
+      </button>
+      <select class="bot-fmt"><option>.wav</option><option>.mp3</option><option>.flac</option></select>
+    </div>
+  </div>
+
+  <!-- Tab 2: Clone Voice -->
+  <div class="cv-tab" id="p2" style="display:none;">
+    <div class="cv-header">
+      <span class="cv-title">Quan ly giong Clone</span>
+      <button class="cv-add" onclick="openAddVoice()">+ Them Voice</button>
+    </div>
+    <div class="cv-info">
+      <div class="cv-info-t">Huong dan su dung Clone Voice</div>
+      <div class="cv-info-b">
+        1. Nhan "+ Them Voice" de them file audio mau cua ban<br>
+        2. Chon giong da luu o panel phai (muc Clone Voice)<br>
+        3. Nhap van ban o tab "Van ban" hoac "SRT" roi nhan "Tao"
+      </div>
+    </div>
+    <div class="cv-list" id="cvList">
+      <div style="text-align:center;padding:20px;color:var(--text4);font-size:12px;">Dang tai...</div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Hang loat -->
+  <div class="ph" id="p3" style="display:none;">
+    <div class="ph-ic">&#9776;</div>
+    <div class="ph-t">Hang loat</div>
+    <div class="ph-s">Tinh nang dang phat trien...</div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right">
+
+    <!-- Voice Mode -->
+    <div class="rp">
+      <div class="rl">Che do giong</div>
+      <div class="mode-tg">
+        <button class="mode-btn active" id="vmAI" onclick="setVoiceMode('ai')">OmniVoice AI</button>
+        <button class="mode-btn" id="vmClone" onclick="setVoiceMode('clone')">Clone Voice</button>
+      </div>
+    </div>
+
+    <!-- AI Section -->
+    <div id="aiSection">
+      <div class="rp">
+        <div class="rl">Ngon ngu</div>
+        <div class="lang-row">
+          <select class="rsel" id="langSel" onchange="updateVoiceLabel()">
+            <option value="auto">Tu dong nhan dien</option>
+            <option value="vi">Tieng Viet</option>
+            <option value="en">English (US)</option>
+            <option value="en-gb">English (UK)</option>
+            <option value="zh">Tieng Trung</option>
+            <option value="ja">Tieng Nhat</option>
+            <option value="ko">Tieng Han</option>
+            <option value="fr">Tieng Phap</option>
+            <option value="de">Tieng Duc</option>
+            <option value="es">Tieng Tay Ban Nha</option>
+            <option value="pt">Tieng Bo Dao Nha</option>
+            <option value="ru">Tieng Nga</option>
+            <option value="ar">Tieng A Rap</option>
+            <option value="hi">Tieng Hindi</option>
+            <option value="th">Tieng Thai</option>
+            <option value="id">Tieng Indonesia</option>
+          </select>
+          <select class="rsel" style="width:62px;flex:none;" id="genderSel" onchange="updateVoiceLabel()">
+            <option value="">Tat ca</option>
+            <option value="female">Nu</option>
+            <option value="male">Nam</option>
+          </select>
+        </div>
+      </div>
+      <div class="rp">
+        <div class="rl">Giong noi</div>
+        <div class="voice-row">
+          <select class="rsel" id="omniVoice" onchange="onVoiceChange()">
+            <option value="">-- Chon giong --</option>
+            <optgroup label="Giong Nu (Female)">
+              <option value="female, young adult, high pitch">Nu tre - Cao giong</option>
+              <option value="female, young adult, moderate pitch">Nu tre - Giong vua</option>
+              <option value="female, young adult, low pitch">Nu tre - Giong tram</option>
+              <option value="female, middle-aged, moderate pitch">Nu trung nien - Vua</option>
+              <option value="female, middle-aged, low pitch">Nu trung nien - Tram</option>
+              <option value="female, teenager, high pitch">Nu thanh thieu nien</option>
+              <option value="female, young adult, very high pitch">Nu - Rat cao giong</option>
+              <option value="female, young adult, whisper">Nu - Giong the tham</option>
+              <option value="female, young adult, moderate pitch, portuguese accent">Nu - Giong BDN</option>
+            </optgroup>
+            <optgroup label="Giong Nam (Male)">
+              <option value="male, young adult, moderate pitch">Nam tre - Giong vua</option>
+              <option value="male, young adult, low pitch">Nam tre - Giong tram</option>
+              <option value="male, middle-aged, low pitch">Nam trung nien - Tram</option>
+              <option value="male, middle-aged, moderate pitch">Nam trung nien - Vua</option>
+              <option value="male, teenager, high pitch">Nam thanh thieu nien</option>
+              <option value="male, young adult, very low pitch">Nam - Rat tram</option>
+              <option value="male, young adult, whisper">Nam - The tham</option>
+              <option value="male, middle-aged, low pitch, russian accent">Nam - Giong Nga</option>
+              <option value="male, young adult, high pitch">Nam tre - Cao giong</option>
+            </optgroup>
+            <optgroup label="Dac biet">
+              <option value="female, teenager, very high pitch">Nhi dong</option>
+              <option value="female, young adult, moderate pitch, whisper">Nu - Nhe nhang</option>
+              <option value="male, middle-aged, low pitch">Giao vien - Nam</option>
+              <option value="female, middle-aged, moderate pitch">Giao vien - Nu</option>
+            </optgroup>
+          </select>
+          <button class="prev-btn" onclick="previewVoice()" title="Nghe thu giong">&#9654;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clone Section -->
+    <div id="cloneSection" style="display:none;">
+      <div class="rp">
+        <div class="rl">Chon giong clone</div>
+        <div class="cv-panel-list" id="cvPanelList">
+          <div style="font-size:11.5px;color:var(--text4);text-align:center;padding:10px;">
+            Chua co giong. Vao tab Clone Voice de them.
+          </div>
+        </div>
+        <button onclick="showTab(2)" style="width:100%;height:26px;margin-top:8px;
+          border:1.5px dashed var(--primary-border);border-radius:6px;background:transparent;
+          color:var(--primary);font-size:11.5px;cursor:pointer;font-family:inherit;">
+          + Them giong moi
+        </button>
+      </div>
+    </div>
+
+    <!-- Active voice bar -->
+    <div class="rp" id="avBar" style="display:none;padding-top:8px;padding-bottom:8px;">
+      <div class="av-bar">
+        <span style="font-size:16px;">&#127908;</span>
+        <div style="flex:1;min-width:0;">
+          <div class="av-name" id="avName">Chua chon</div>
+          <div class="av-sub">Dang dung Clone Voice</div>
+        </div>
+        <button class="av-x" onclick="clearActiveVoice()">&#215;</button>
+      </div>
+    </div>
+
+    <!-- Sliders -->
+    <div class="rp">
+      <div class="rl">Thong so giong</div>
+      <div class="srow" style="margin-bottom:6px;">
+        <div class="shead"><span class="sname">Toc do</span><input class="sval" id="spdV" type="number" value="1.00" min="0.1" max="3.0" step="0.01" onchange="syncSliderSimple('spdS','spdV',0.1,3.0)"></div>
+        <input type="range" id="spdS" min="0.1" max="3.0" step="0.01" value="1.0"
+          oninput="document.getElementById('spdV').value=parseFloat(this.value).toFixed(2)">
+      </div>
+      <div class="srow">
+        <div class="shead"><span class="sname">Am luong</span><input class="sval" id="volV" type="number" value="1.00" min="0.0" max="3.0" step="0.01" onchange="syncSliderSimple('volS','volV',0.0,3.0)"></div>
+        <input type="range" id="volS" min="0.0" max="3.0" step="0.01" value="1.0"
+          oninput="document.getElementById('volV').value=parseFloat(this.value).toFixed(2)">
+      </div>
+      <div class="srow">
+        <div class="shead"><span class="sname">Cao do</span><input class="sval" id="pitV" type="number" value="1.00" min="0.5" max="2.0" step="0.01" onchange="syncSliderSimple('pitS','pitV',0.5,2.0)"></div>
+        <input type="range" id="pitS" min="0.5" max="2.0" step="0.01" value="1.0"
+          oninput="document.getElementById('pitV').value=parseFloat(this.value).toFixed(2)">
+      </div>
+    </div>
+
+    <!-- Quality/Steps -->
+    <div class="rp">
+      <div class="rl" style="display:flex;align-items:center;">
+        <span style="flex:1;">Chat luong / Toc do</span>
+        <span style="font-size:11px;font-weight:700;color:var(--primary);" id="stepsLbl">16 steps</span>
+      </div>
+      <div class="steps-row">
+        <button class="step-btn" id="sq8"  onclick="setSteps(8)">Nhanh</button>
+        <button class="step-btn active" id="sq16" onclick="setSteps(16)">Can bang</button>
+        <button class="step-btn" id="sq32" onclick="setSteps(32)">Chat luong</button>
+      </div>
+      <input type="range" id="stepsRange" min="8" max="64" step="4" value="16"
+        oninput="updateSteps(parseInt(this.value))">
+    </div>
+
+    <!-- Save preset -->
+    <div class="rp">
+      <button class="save-preset-btn" onclick="savePreset()">&#128190; Luu cai dat san hien tai</button>
+    </div>
+
+    <!-- Presets list -->
+    <div style="border-bottom:none;padding:8px 12px;flex:1;min-height:0;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;font-weight:700;color:var(--text);flex:1;">&#11088; Cai dat san</span>
+        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);cursor:pointer;">
+          <input type="checkbox" id="usePreset" checked
+            style="accent-color:var(--primary);width:13px;height:13px;cursor:pointer;"
+            onchange="onUsePresetChange()">
+          Su dung mau
+        </label>
+      </div>
+      <div id="presetList" style="flex:1;min-height:0;overflow-y:auto;margin-top:4px;"></div>
+    </div>
+
+    <!-- Generate -->
+    <div class="gen-area">
+      <button class="gen-btn" id="genBtn" onclick="doGenerate()">
+        <div class="gen-prog" id="genProg"></div>
+        <div class="gen-inner">
+          <div class="gen-spinner" id="genSpinner"></div>
+          <span id="genIcon">&#128266;</span>
+          <span id="genTxt">Tao</span>
+          <span class="gen-pct" id="genPct" style="display:none;"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="sbar">
+  <div class="sb-i"><div class="sb-dot" id="sDot"></div><span id="sTxt">Dang ket noi...</span></div>
+  <div class="sb-i">GPU: <span id="sGPU">--</span></div>
+  <div class="sb-i">VRAM: <span id="sVRAM">--</span></div>
+  <div class="sb-i" style="margin-left:auto;"><span id="sCharFoot">0 ky tu</span></div>
+</div>
+
+<div class="alert" id="alertEl"></div>
+
+<!-- Add Voice Modal -->
+<div class="modal-wrap" id="addVoiceModal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span style="font-size:18px;">&#127908;</span>
+      <span class="modal-hd-t">Them / Chinh sua Voice Clone</span>
+      <button class="modal-x" onclick="closeAddVoice()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-row">
+        <label class="f-lbl">Ten voice</label>
+        <input class="f-inp" id="mVName" type="text" placeholder="VD: Giong chinh, Nhan vat A...">
+      </div>
+      <div class="f-row">
+        <label class="f-lbl">File audio mau</label>
+        <div class="f-file-row">
+          <div class="f-fname" id="mVFName">Chua chon file...</div>
+          <button class="f-fbtn" onclick="document.getElementById('mVFile').click()">&#128206; Chon</button>
+        </div>
+        <input type="file" id="mVFile" accept=".wav,.mp3,.flac,.m4a,.ogg"
+          style="display:none" onchange="onVoiceFile(this)">
+        <div class="f-hint">Ho tro: .wav .mp3 .flac .m4a · Khuyen nghi: 5-30 giay ro rang</div>
+      </div>
+      <div class="f-row">
+        <label class="f-lbl">Transcription (tuy chon)</label>
+        <input class="f-inp" id="mVTranscript" type="text" placeholder="Noi dung trong file audio...">
+        <div class="f-hint">&#128204; De trong — Whisper tu nhan dang (can internet)</div>
+      </div>
+      <div class="f-row">
+        <label class="f-lbl">Ghi chu</label>
+        <input class="f-inp" id="mVNote" type="text" placeholder="Ghi chu them (tuy chon)...">
+      </div>
+      <div class="f-row">
+        <div class="sec-lbl">Thong so giong mac dinh</div>
+        <div style="margin-bottom:8px;">
+          <div class="shead"><span class="sname">Toc do</span><span class="sval" id="mVSpdV">1.00</span></div>
+          <input type="range" id="mVSpd" min="0.5" max="2.0" step="0.05" value="1.0"
+            oninput="document.getElementById('mVSpdV').textContent=parseFloat(this.value).toFixed(2)">
+        </div>
+        <div style="margin-bottom:8px;">
+          <div class="shead"><span class="sname">Am luong</span><span class="sval" id="mVVolV">1.00</span></div>
+          <input type="range" id="mVVol" min="0" max="2.0" step="0.05" value="1.0"
+            oninput="document.getElementById('mVVolV').textContent=parseFloat(this.value).toFixed(2)">
+        </div>
+        <div>
+          <div class="shead"><span class="sname">Cao do</span><span class="sval" id="mVPitV">1.00</span></div>
+          <input type="range" id="mVPit" min="0.5" max="2.0" step="0.05" value="1.0"
+            oninput="document.getElementById('mVPitV').textContent=parseFloat(this.value).toFixed(2)">
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-primary" onclick="saveVoice()">&#128190; Luu Voice</button>
+      <button class="btn-secondary" onclick="closeAddVoice()">Huy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Modal -->
+<div class="modal-wrap" id="notifModal">
+  <div class="notif-box">
+    <div class="notif-hd2">
+      <span class="notif-title">Thong bao</span>
+      <button class="modal-x" onclick="closeNotif()" style="background:none;color:var(--text4);">&#215;</button>
+    </div>
+    <div class="notif-body2">
+      <div>Giong doc da duoc tao thanh cong!</div>
+      <div class="notif-fname" id="notifFile"></div>
+    </div>
+    <div class="notif-ft2">
+      <button class="notif-close" onclick="closeNotif()">Dong</button>
+      <button class="notif-open" onclick="openOutputFolder()">Mo thu muc</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var API = 'http://127.0.0.1:8765';
+var outputFolder = '';
+var audioUrls    = ['', ''];
+var activeVoice  = null;
+var activePresetId = '';
+var voiceMode    = 'ai';
+var mVoiceFile   = null;
+var _parsedSRT   = '';
+var _counters    = {};
+var _lastPath    = '';
+var _progRunning = false;
+var _progTimer   = null;
+var _startTime   = 0;
+
+// ── Theme ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  var btn = document.querySelector('.tb-theme');
+  btn.innerHTML = document.body.classList.contains('dark') ? '&#9728;' : '&#9790;';
+  localStorage.setItem('vf_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+(function() {
+  // Restore output folder
+  var savedFolder = localStorage.getItem('vf_output_folder');
+  if (savedFolder) {
+    outputFolder = savedFolder;
+    var parts = savedFolder.replace(/\\/g,'/').split('/');
+    var name = parts[parts.length-1] + '/';
+    var el1 = document.getElementById('pathTxt');
+    var el2 = document.getElementById('pathTxt2');
+    if (el1) el1.textContent = name;
+    if (el2) el2.textContent = name;
+  }
+  if (localStorage.getItem('vf_theme') === 'dark') {
+    document.body.classList.add('dark');
+    var btn = document.querySelector('.tb-theme');
+    if (btn) btn.innerHTML = '&#9728;';
+  }
+})();
+
+// ── Tabs ──────────────────────────────────────────────────────────
+function showTab(n) {
+  var ids = ['p0','p1','p2','p3'];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).style.display = 'none';
+    document.getElementById('t'+i).classList.remove('active');
+  }
+  var el = document.getElementById('p'+n);
+  el.style.display = 'flex';
+  el.style.flexDirection = 'column';
+  document.getElementById('t'+n).classList.add('active');
+  if (n === 2) { loadVoiceList(); }
+}
+
+// ── Status check ──────────────────────────────────────────────────
+function checkStatus() {
+  fetch(API + '/api/health')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      document.getElementById('sDot').className = 'sb-dot on';
+      document.getElementById('sTxt').textContent = 'Server san sang';
+      document.getElementById('sGPU').textContent = d.gpu_name || (d.device === 'cpu' ? 'CPU' : '--');
+      document.getElementById('sVRAM').textContent = d.vram || '--';
+      document.getElementById('gpuDot').className = 'tb-gpu-dot' + (d.cuda ? ' on' : '');
+      document.getElementById('gpuTxt').textContent = d.gpu_name ? d.gpu_name.replace('NVIDIA GeForce ','') : 'CPU mode';
+    })
+    .catch(function() {
+      document.getElementById('sDot').className = 'sb-dot';
+      document.getElementById('sTxt').textContent = 'Mat ket noi server';
+    });
+}
+setInterval(checkStatus, 6000);
+setTimeout(checkStatus, 1200);
+
+// ── Device ────────────────────────────────────────────────────────
+function applyDevice() {
+  var dev = document.getElementById('tbDevice').value;
+  var dt  = document.getElementById('tbDtype').value;
+  fetch(API + '/api/settings', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({device:dev, dtype:dt})
+  }).then(function() {
+    showAlert('Da ap dung: ' + dev + ' / ' + dt, 'ok');
+    setTimeout(checkStatus, 1000);
+  }).catch(function() { showAlert('Loi ket noi!', 'err'); });
+}
+
+// ── Voice Mode ────────────────────────────────────────────────────
+function setVoiceMode(m) {
+  voiceMode = m;
+  document.getElementById('vmAI').className    = 'mode-btn' + (m === 'ai' ? ' active' : '');
+  document.getElementById('vmClone').className = 'mode-btn' + (m === 'clone' ? ' active' : '');
+  document.getElementById('aiSection').style.display    = m === 'ai' ? 'block' : 'none';
+  document.getElementById('cloneSection').style.display = m === 'clone' ? 'block' : 'none';
+  if (m === 'clone') { loadCvPanel(); }
+}
+
+// ── Text helpers ──────────────────────────────────────────────────
+function updateChar() {
+  var n = document.getElementById('mainText').value.length;
+  document.getElementById('charCount').textContent = n + ' ky tu';
+  document.getElementById('sCharFoot').textContent = n + ' ky tu';
+}
+function clearMain() {
+  document.getElementById('mainText').value = '';
+  updateChar();
+}
+
+// ── SRT parser ────────────────────────────────────────────────────
+function parseSRT() {
+  var raw = document.getElementById('srtText').value;
+  var blocks = raw.split(/\n\n+/);
+  var lines = []; var segs = 0;
+  for (var bi = 0; bi < blocks.length; bi++) {
+    var blines = blocks[bi].trim().split(/\n/);
+    var hasText = false;
+    for (var li = 0; li < blines.length; li++) {
+      var line = blines[li].trim();
+      if (!line) continue;
+      if (/^[0-9]+$/.test(line)) continue;
+      if (line.indexOf('-->') !== -1) continue;
+      lines.push(line); hasText = true;
+    }
+    if (hasText) segs++;
+  }
+  _parsedSRT = lines.join(' ').trim();
+  document.getElementById('srtInfo').textContent = segs + ' doan · ' + _parsedSRT.length + ' ky tu';
+  var prev = document.getElementById('srtPreview');
+  if (_parsedSRT) {
+    prev.style.display = 'block';
+    document.getElementById('srtPreviewBody').textContent = _parsedSRT;
+  } else { prev.style.display = 'none'; }
+}
+
+function clearSRT() {
+  document.getElementById('srtText').value = '';
+  _parsedSRT = '';
+  document.getElementById('srtInfo').textContent = '0 doan · 0 ky tu';
+  document.getElementById('srtPreview').style.display = 'none';
+  document.getElementById('srtFileName').textContent = 'Chua chon file SRT...';
+}
+function loadSrtFile(input) {
+  if (!input.files || !input.files[0]) return;
+  var f = input.files[0];
+  document.getElementById('srtFileName').textContent = f.name;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('srtText').value = e.target.result;
+    parseSRT();
+  };
+  reader.readAsText(f, 'UTF-8');
+}
+
+// ── Get active text ───────────────────────────────────────────────
+function getActiveText() {
+  var activeTab = 0;
+  for (var i = 0; i < 4; i++) {
+    if (document.getElementById('t'+i).classList.contains('active')) { activeTab = i; break; }
+  }
+  if (activeTab === 1) {
+    if (!_parsedSRT) { showAlert('Vui long nhap noi dung SRT!', 'err'); return null; }
+    return _parsedSRT;
+  }
+  var text = document.getElementById('mainText').value.trim();
+  if (!text) { showAlert('Vui long nhap van ban!', 'err'); return null; }
+  return text;
+}
+
+// ── Folder ────────────────────────────────────────────────────────
+async function selectFolder() {
+  var api = window.pywebview && window.pywebview.api;
+  if (!api) { showAlert('Chi chay duoc trong app!', 'err'); return; }
+  try {
+    var r = await api.select_output_folder(outputFolder || '');
+    if (r && r.ok && r.path) {
+      outputFolder = r.path;
+      localStorage.setItem('vf_output_folder', r.path);
+      var parts = r.path.replace(/\\/g,'/').split('/');
+      var name  = parts[parts.length-1] + '/';
+      var el1 = document.getElementById('pathTxt');
+      var el2 = document.getElementById('pathTxt2');
+      if (el1) el1.textContent = name;
+      if (el2) el2.textContent = name;
+      showAlert('Da chon: ' + r.path, 'ok');
+    }
+  } catch(e) { showAlert('Loi chon thu muc', 'err'); }
+}
+
+// ── Audio ─────────────────────────────────────────────────────────
+function toggleAudio(idx) {
+  var a = document.getElementById('audio'+idx);
+  a.paused ? a.play() : a.pause();
+}
+function dlAudio(idx) {
+  if (!audioUrls[idx]) return;
+  var a = document.createElement('a');
+  a.href = audioUrls[idx]; a.download = 'output.wav'; a.click();
+}
+
+// ── Filename generator ────────────────────────────────────────────
+function genFilename(isClone, voiceName) {
+  var now = new Date();
+  var dd  = String(now.getDate()).padStart(2,'0');
+  var mm  = String(now.getMonth()+1).padStart(2,'0');
+  var yy  = now.getFullYear();
+  var dateStr = dd + '-' + mm + '-' + yy;
+  var prefix;
+  if (isClone) {
+    prefix = 'CLONE';
+  } else {
+    var lang = document.getElementById('langSel').value;
+    var map  = {'vi':'tieng-viet','en':'US','en-gb':'UK','zh':'CN',
+                'ja':'JP','ko':'KR','fr':'FR','de':'DE','es':'ES',
+                'pt':'PT','ru':'RU','ar':'AR','hi':'HI','th':'TH','id':'ID','auto':'TTS'};
+    prefix = map[lang] || 'TTS';
+  }
+  _counters[prefix] = (_counters[prefix] || 0) + 1;
+  return prefix + '-' + _counters[prefix] + '_' + dateStr;
+}
+
+// ── Progress bar ──────────────────────────────────────────────────
+function startProg() {
+  if (_progRunning) return;
+  _progRunning = true;
+  _startTime   = Date.now();
+  var btn  = document.getElementById('genBtn');
+  var prog = document.getElementById('genProg');
+  var pct  = document.getElementById('genPct');
+  var txt  = document.getElementById('genTxt');
+  var icon = document.getElementById('genIcon');
+  var spin = document.getElementById('genSpinner');
+  btn.disabled = true;
+  prog.style.transition = 'none'; prog.style.width = '0%';
+  pct.style.display = 'inline'; pct.textContent = '0s';
+  txt.textContent = 'Dang tao...';
+  icon.style.display = 'none'; spin.style.display = 'block';
+  if (_progTimer) clearInterval(_progTimer);
+  _progTimer = setInterval(function() {
+    if (!_progRunning) return;
+    var s = ((Date.now()-_startTime)/1000).toFixed(0);
+    pct.textContent = s + 's';
+    var w = Math.min(88, (Date.now()-_startTime)/700);
+    prog.style.transition = 'width 0.7s linear';
+    prog.style.width = w.toFixed(1) + '%';
+  }, 500);
+}
+function stopProg(ok) {
+  if (!_progRunning) return;
+  _progRunning = false;
+  if (_progTimer) { clearInterval(_progTimer); _progTimer = null; }
+  var btn  = document.getElementById('genBtn');
+  var prog = document.getElementById('genProg');
+  var pct  = document.getElementById('genPct');
+  var txt  = document.getElementById('genTxt');
+  var icon = document.getElementById('genIcon');
+  var spin = document.getElementById('genSpinner');
+  spin.style.display = 'none'; icon.style.display = 'inline';
+  var elapsed = ((Date.now()-_startTime)/1000).toFixed(1);
+  prog.style.transition = 'width 0.3s ease'; prog.style.width = '100%';
+  if (ok === false) {
+    txt.textContent = 'Loi!'; icon.textContent = '\u274c';
+    prog.style.background = 'rgba(239,68,68,.25)';
+  } else {
+    txt.textContent = 'Xong!'; icon.textContent = '\u2705';
+    pct.textContent = elapsed + 's';
+  }
+  setTimeout(function() {
+    btn.disabled = false;
+    prog.style.cssText = 'width:0%;transition:none;background:rgba(255,255,255,.15);';
+    pct.style.display = 'none'; pct.textContent = '';
+    txt.textContent = 'Tao'; icon.textContent = '\U0001F50A';
+  }, 1500);
+}
+
+// ── Generate ──────────────────────────────────────────────────────
+function doGenerate() {
+  if (voiceMode === 'clone') { doClone(); return; }
+  var text = getActiveText();
+  if (!text) return;
+  var omni = document.getElementById('omniVoice').value;
+  var fname = genFilename(false, '');
+  var fd = new FormData();
+  fd.append('text', text);
+  fd.append('num_step', document.getElementById('stepsRange').value);
+  fd.append('speed', document.getElementById('spdS').value);
+  fd.append('volume', document.getElementById('volS').value);
+  fd.append('pitch', document.getElementById('pitS').value);
+  fd.append('filename', fname);
+  if (outputFolder) fd.append('output_path', outputFolder);
+  var ep = API + '/api/tts/auto';
+  if (omni) { fd.append('instruct', omni); ep = API + '/api/tts/design'; }
+  startProg();
+  fetch(ep, {method:'POST', body:fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.success) {
+        onGenSuccess(d);
+      } else {
+        stopProg(false); showAlert('Loi: ' + (d.detail || '?'), 'err');
+      }
+    })
+    .catch(function() { stopProg(false); showAlert('Loi ket noi server!', 'err'); });
+}
+
+function doClone() {
+  if (!activeVoice) { showAlert('Chua chon giong clone! Chon giong o muc Clone Voice.', 'err'); return; }
+  var text = getActiveText();
+  if (!text) return;
+  var fname = genFilename(true, activeVoice.name);
+  var fd = new FormData();
+  fd.append('voice_id', activeVoice.id);
+  fd.append('text', text);
+  fd.append('num_step', document.getElementById('stepsRange').value);
+  fd.append('speed', document.getElementById('spdS').value);
+  fd.append('volume', document.getElementById('volS').value);
+  fd.append('pitch', document.getElementById('pitS').value);
+  fd.append('filename', fname);
+  if (outputFolder) fd.append('output_path', outputFolder);
+  startProg();
+  fetch(API + '/api/tts/clone_by_id', {method:'POST', body:fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.success) {
+        onGenSuccess(d);
+      } else {
+        stopProg(false); showAlert('Loi: ' + (d.detail || '?'), 'err');
+      }
+    })
+    .catch(function() { stopProg(false); showAlert('Loi ket noi server!', 'err'); });
+}
+
+function onGenSuccess(d) {
+  stopProg(true);
+  var activeTab = 0;
+  for (var i = 0; i < 4; i++) {
+    if (document.getElementById('t'+i).classList.contains('active')) { activeTab = i; break; }
+  }
+  var idx = activeTab === 1 ? 1 : 0;
+  audioUrls[idx] = API + d.audio_url;
+  var audioEl = document.getElementById('audio'+idx);
+  audioEl.src = audioUrls[idx];
+  var barId = 'audioBar'+idx;
+  document.getElementById(barId).className = 'audio-bar show';
+  var fname = d.local_path ? d.local_path.replace(/\\/g,'/').split('/').pop() : 'output.wav';
+  document.getElementById('audioName'+idx).textContent = fname;
+  var elapsed = d.elapsed ? ' (' + d.elapsed + 's)' : '';
+  var autoId  = 'autoPlay'+idx;
+  var autoEl  = document.getElementById(autoId);
+  if (!autoEl || autoEl.checked) { audioEl.play(); }
+  _lastPath = d.local_path || '';
+  showNotif(fname + elapsed, _lastPath);
+}
+
+// ── Notification ──────────────────────────────────────────────────
+function showNotif(fname, path) {
+  _lastPath = path;
+  document.getElementById('notifFile').textContent = fname;
+  document.getElementById('notifModal').classList.add('open');
+}
+function closeNotif() { document.getElementById('notifModal').classList.remove('open'); }
+async function openOutputFolder() {
+  var api = window.pywebview && window.pywebview.api;
+  if (api && _lastPath) {
+    try { await api.open_folder(_lastPath); } catch(e) {}
+  }
+  closeNotif();
+}
+
+// ── Voice list (Clone tab) ────────────────────────────────────────
+function loadVoiceList() {
+  var list = document.getElementById('cvList');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text4);font-size:12px;">Dang tai...</div>';
+  fetch(API + '/api/voices')
+    .then(function(r) { return r.json(); })
+    .then(function(d) { renderVoiceList(d.voices || []); })
+    .catch(function() {
+      list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--danger);font-size:12px;">Loi tai danh sach</div>';
+    });
+}
+function renderVoiceList(voices) {
+  var list = document.getElementById('cvList');
+  list.innerHTML = '';
+  if (!voices.length) {
+    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text4);font-size:12.5px;">Chua co voice nao.<br>Nhan "+ Them Voice" de them!</div>';
+    return;
+  }
+  for (var i = 0; i < voices.length; i++) {
+    var v = voices[i];
+    var isActive = activeVoice && activeVoice.id === v.id;
+    var div = document.createElement('div');
+    div.className = 'cv-item' + (isActive ? ' active' : '');
+    var ic = document.createElement('span');
+    ic.className = 'cv-ic'; ic.textContent = '\U0001F3A4'; div.appendChild(ic);
+    var info = document.createElement('div'); info.className = 'cv-info2';
+    var nm = document.createElement('div'); nm.className = 'cv-item-name'; nm.textContent = v.name;
+    info.appendChild(nm);
+    if (v.note) {
+      var sub = document.createElement('div'); sub.className = 'cv-item-sub'; sub.textContent = v.note;
+      info.appendChild(sub);
+    }
+    if (isActive) {
+      var act = document.createElement('div'); act.className = 'cv-item-active'; act.textContent = 'Dang dung';
+      info.appendChild(act);
+    }
+    div.appendChild(info);
+    var delBtn = document.createElement('button'); delBtn.className = 'cv-del'; delBtn.textContent = '\U0001F5D1';
+    (function(vid) { delBtn.onclick = function(e) { e.stopPropagation(); deleteVoice(vid); }; })(v.id);
+    div.appendChild(delBtn);
+    (function(voice) { div.onclick = function() { setActiveVoice(voice); }; })(v);
+    list.appendChild(div);
+  }
+}
+function deleteVoice(vid) {
+  fetch(API + '/api/voices/' + vid, {method:'DELETE'})
+    .then(function() {
+      if (activeVoice && activeVoice.id === vid) { clearActiveVoice(); }
+      loadVoiceList(); loadCvPanel(); showAlert('Da xoa!', 'ok');
+    })
+    .catch(function() { showAlert('Loi xoa!', 'err'); });
+}
+function setActiveVoice(v) {
+  activeVoice = v;
+  localStorage.setItem('vf_vid', v.id);
+  document.getElementById('avBar').style.display = 'block';
+  document.getElementById('avName').textContent = v.name;
+  loadVoiceList(); loadCvPanel();
+  showAlert('Da chon giong: ' + v.name, 'ok');
+}
+function clearActiveVoice() {
+  activeVoice = null;
+  localStorage.removeItem('vf_vid');
+  document.getElementById('avBar').style.display = 'none';
+  loadVoiceList(); loadCvPanel();
+}
+
+// ── Clone panel in right sidebar ──────────────────────────────────
+function loadCvPanel() {
+  var list = document.getElementById('cvPanelList');
+  fetch(API + '/api/voices')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var voices = d.voices || [];
+      list.innerHTML = '';
+      if (!voices.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:var(--text4);text-align:center;padding:10px;">Chua co giong. Vao tab Clone Voice.</div>';
+        return;
+      }
+      for (var i = 0; i < voices.length; i++) {
+        var v = voices[i];
+        var isActive = activeVoice && activeVoice.id === v.id;
+        var row = document.createElement('div');
+        row.className = 'cv-panel-item' + (isActive ? ' active' : '');
+        var nm = document.createElement('span'); nm.className = 'cv-panel-name'; nm.textContent = v.name;
+        row.appendChild(nm);
+        if (isActive) {
+          var ck = document.createElement('span'); ck.className = 'cv-panel-check'; ck.textContent = '\u2713';
+          row.appendChild(ck);
+        }
+        (function(voice) { row.onclick = function() { setActiveVoice(voice); }; })(v);
+        list.appendChild(row);
+      }
+    }).catch(function() {});
+}
+
+// ── Add Voice Modal ───────────────────────────────────────────────
+function openAddVoice() {
+  mVoiceFile = null;
+  document.getElementById('mVName').value       = '';
+  document.getElementById('mVFName').textContent = 'Chua chon file...';
+  document.getElementById('mVTranscript').value  = '';
+  document.getElementById('mVNote').value        = '';
+  document.getElementById('mVSpd').value  = 1.0;
+  document.getElementById('mVVol').value  = 1.0;
+  document.getElementById('mVPit').value  = 1.0;
+  document.getElementById('mVSpdV').textContent = '1.00';
+  document.getElementById('mVVolV').textContent = '1.00';
+  document.getElementById('mVPitV').textContent = '1.00';
+  document.getElementById('addVoiceModal').classList.add('open');
+}
+function closeAddVoice() { document.getElementById('addVoiceModal').classList.remove('open'); mVoiceFile = null; }
+function onVoiceFile(input) {
+  if (!input.files || !input.files[0]) return;
+  mVoiceFile = input.files[0];
+  document.getElementById('mVFName').textContent = mVoiceFile.name;
+}
+function saveVoice() {
+  var name = document.getElementById('mVName').value.trim();
+  if (!name) { showAlert('Vui long nhap ten voice!', 'err'); return; }
+  if (!mVoiceFile) { showAlert('Vui long chon file audio!', 'err'); return; }
+  var btn = document.querySelector('#addVoiceModal .btn-primary');
+  btn.disabled = true; btn.textContent = 'Dang luu...';
+  var fd = new FormData();
+  fd.append('name', name);
+  fd.append('mode', 'clone');
+  fd.append('ref_text', document.getElementById('mVTranscript').value.trim());
+  fd.append('note', document.getElementById('mVNote').value.trim());
+  fd.append('speed', document.getElementById('mVSpd').value);
+  fd.append('volume', document.getElementById('mVVol').value);
+  fd.append('pitch', document.getElementById('mVPit').value);
+  fd.append('ref_audio', mVoiceFile, mVoiceFile.name);
+  fetch(API + '/api/voices/save', {method:'POST', body:fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok) {
+        showAlert('Da luu voice: ' + name, 'ok');
+        closeAddVoice(); loadVoiceList(); loadCvPanel();
+      } else { showAlert('Loi luu voice!', 'err'); }
+    })
+    .catch(function() { showAlert('Loi ket noi!', 'err'); })
+    .finally(function() { btn.disabled = false; btn.textContent = '\uD83D\uDCBE Luu Voice'; });
+}
+
+// ── Voice preview ─────────────────────────────────────────────────
+function previewVoice() {
+  var omni = document.getElementById('omniVoice').value;
+  if (!omni) { showAlert('Vui long chon giong truoc!', 'err'); return; }
+  var demoText = 'Hello, this is a voice preview. I hope you like this voice style.';
+  var fd = new FormData();
+  fd.append('text', demoText); fd.append('instruct', omni); fd.append('num_step', 16);
+  fetch(API + '/api/tts/design', {method:'POST', body:fd})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.success) {
+        var a = new Audio(API + d.audio_url); a.play();
+      } else { showAlert('Loi preview!', 'err'); }
+    })
+    .catch(function() { showAlert('Loi ket noi!', 'err'); });
+}
+
+// ── OmniVoice change ──────────────────────────────────────────────
+function onVoiceChange() {
+  var v = document.getElementById('omniVoice').value;
+  if (v && activeVoice) { clearActiveVoice(); }
+}
+function updateVoiceLabel() {}
+
+// ── Steps ─────────────────────────────────────────────────────────
+function setSteps(n) {
+  document.getElementById('stepsRange').value = n;
+  updateSteps(n);
+}
+function updateSteps(n) {
+  document.getElementById('stepsLbl').textContent = n + ' steps';
+  ['8','16','32'].forEach(function(v) {
+    var b = document.getElementById('sq'+v);
+    if (!b) return;
+    if (parseInt(v) === n) {
+      b.classList.add('active');
+    } else {
+      b.classList.remove('active');
+    }
+  });
+}
+
+// ── Presets ───────────────────────────────────────────────────────
+function loadPresets() {
+  fetch(API + '/api/presets')
+    .then(function(r) { return r.json(); })
+    .then(function(d) { renderPresets(d.presets || []); })
+    .catch(function() {});
+}
+function renderPresets(presets) {
+  var list = document.getElementById('presetList');
+  list.innerHTML = '';
+  if (!presets || !presets.length) {
+    list.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text4);font-size:11.5px;">Chua co cai dat san.<br>Nhan nut "Luu cai dat san" de them.</div>';
+    return;
+  }
+  for (var i = 0; i < presets.length; i++) {
+    var p = presets[i];
+    var isA = activePresetId === p.id;
+    var card = document.createElement('div');
+    card.className = 'pc' + (isA ? ' active' : '');
+    var top = document.createElement('div'); top.className = 'pc-top';
+    var badge = document.createElement('span');
+    badge.className = 'pc-badge ' + (p.voice_type === 'clone' ? 'badge-clone' : 'badge-ai');
+    badge.textContent = p.voice_type === 'clone' ? 'CLONE' : 'AI';
+    top.appendChild(badge);
+    var nm = document.createElement('span'); nm.className = 'pc-name'; nm.textContent = p.name;
+    top.appendChild(nm);
+    card.appendChild(top);
+    var meta = document.createElement('div'); meta.className = 'pc-meta';
+    meta.innerHTML = '<span class="pc-m">' + (p.language_label||'Auto') + '</span>'
+      + '<span class="pc-m">x' + parseFloat(p.speed||1).toFixed(2) + '</span>'
+      + '<span class="pc-m">Vol:' + parseFloat(p.volume||1).toFixed(2) + '</span>';
+    card.appendChild(meta);
+    var del = document.createElement('button'); del.className = 'pc-del'; del.innerHTML = '&times;';
+    (function(pid) { del.onclick = function(e) { e.stopPropagation(); deletePreset(pid); }; })(p.id);
+    card.appendChild(del);
+    (function(preset) { card.onclick = function() { applyPreset(preset); }; })(p);
+    list.appendChild(card);
+  }
+}
+function applyPreset(p) {
+  activePresetId = p.id;
+  // Tu dong tick checkbox khi chon preset
+  var cb = document.getElementById('usePreset');
+  if (cb) { cb.checked = true; onUsePresetChange(); }
+  if (p.voice_type === 'clone' && p.voice_id) {
+    setVoiceMode('clone');
+    fetch(API + '/api/voices')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var found = null;
+        for (var i = 0; i < (d.voices||[]).length; i++) {
+          if (d.voices[i].id === p.voice_id) { found = d.voices[i]; break; }
+        }
+        if (found) { setActiveVoice(found); }
+      }).catch(function(){});
+  } else {
+    setVoiceMode('ai');
+    document.getElementById('omniVoice').value = p.instruct || '';
+    if (p.language) document.getElementById('langSel').value = p.language;
+  }
+  document.getElementById('spdS').value = p.speed || 1.0;
+  document.getElementById('volS').value = p.volume || 1.0;
+  document.getElementById('pitS').value = p.pitch || 1.0;
+  document.getElementById('spdV').textContent = parseFloat(p.speed||1).toFixed(2);
+  document.getElementById('volV').textContent = parseFloat(p.volume||1).toFixed(2);
+  document.getElementById('pitV').textContent = parseFloat(p.pitch||1).toFixed(2);
+  loadPresets();
+  showAlert('Da ap dung: ' + p.name, 'ok');
+}
+function savePreset() {
+  var omni    = document.getElementById('omniVoice').value;
+  var langEl  = document.getElementById('langSel');
+  var langVal = langEl ? langEl.value : 'auto';
+  var langOpt = langEl ? langEl.options[langEl.selectedIndex].text : 'Tu dong';
+  var langLabel = langOpt.replace(/[^\w\s]/g,'').trim();
+  var speed   = parseFloat(document.getElementById('spdS').value);
+  var volume  = parseFloat(document.getElementById('volS').value);
+  var pitch   = parseFloat(document.getElementById('pitS').value);
+  var vtype, vid, instruct, pname;
+  if (voiceMode === 'clone' && activeVoice) {
+    vtype = 'clone'; vid = activeVoice.id; instruct = ''; pname = activeVoice.name;
+  } else if (omni) {
+    vtype = 'omni'; vid = ''; instruct = omni;
+    var sel = document.getElementById('omniVoice');
+    pname = sel.options[sel.selectedIndex].text + ' / ' + langLabel;
+  } else {
+    showAlert('Vui long chon giong truoc khi luu!', 'err'); return;
+  }
+  var body = {name:pname, voice_type:vtype, instruct:instruct, voice_id:vid,
+    language:langVal, language_label:langLabel, speed:speed, volume:volume, pitch:pitch};
+  fetch(API + '/api/presets/save', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok) { showAlert('Da luu: ' + pname, 'ok'); loadPresets(); }
+      else { showAlert('Loi luu preset!', 'err'); }
+    }).catch(function() { showAlert('Loi ket noi!', 'err'); });
+}
+function deletePreset(pid) {
+  fetch(API + '/api/presets/' + pid, {method:'DELETE'})
+    .then(function() {
+      if (activePresetId === pid) activePresetId = '';
+      loadPresets(); showAlert('Da xoa!', 'ok');
+    }).catch(function() { showAlert('Loi xoa!', 'err'); });
+}
+
+// ── Alert ─────────────────────────────────────────────────────────
+function onUsePresetChange() {
+  var checked = document.getElementById('usePreset').checked;
+  var list = document.getElementById('presetList');
+  list.style.opacity = checked ? '1' : '0.4';
+  list.style.pointerEvents = checked ? 'auto' : 'none';
+  if (!checked) {
+    // Bo chon tat ca preset
+    activePresetId = '';
+    var cards = list.querySelectorAll('.pc');
+    cards.forEach(function(c) { c.classList.remove('active'); });
+  }
+}
+
+function isUsingPreset() {
+  var cb = document.getElementById('usePreset');
+  return cb && cb.checked && activePresetId !== '';
+}
+
+function syncSlider(sliderId, inputId, minV, maxV) {
+  var inp = document.getElementById(inputId);
+  var sld = document.getElementById(sliderId);
+  if (!inp || !sld) return;
+  var v = parseFloat(inp.value);
+  if (isNaN(v)) return;
+  v = Math.min(maxV, Math.max(minV, v));
+  inp.value = v.toFixed(2);
+  sld.value = v;
+}
+
+function syncSliderSimple(sliderId, inputId, minV, maxV) {
+  var inp = document.getElementById(inputId);
+  var sld = document.getElementById(sliderId);
+  if (!inp || !sld) return;
+  var v = parseFloat(inp.value);
+  if (isNaN(v)) v = 1.0;
+  v = Math.min(maxV, Math.max(minV, v));
+  inp.value = v.toFixed(2);
+  sld.value = v;
+}
+
+function showAlert(msg, type) {
+  var el = document.getElementById('alertEl');
+  el.textContent = msg;
+  el.className = 'alert ' + type;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 2800);
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+(function() {
+  var tries = 0;
+  function tryLoadPresets() {
+    tries++;
+    fetch(API + '/api/presets')
+      .then(function(r) { return r.json(); })
+      .then(function(d) { renderPresets(d.presets || []); })
+      .catch(function() { if (tries < 8) setTimeout(tryLoadPresets, 1500); });
+  }
+  setTimeout(tryLoadPresets, 1800);
+})();
+
+// Restore active voice
+setTimeout(function() {
+  var vid = localStorage.getItem('vf_vid');
+  if (!vid) return;
+  fetch(API + '/api/voices')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      for (var i = 0; i < (d.voices||[]).length; i++) {
+        if (d.voices[i].id === vid) {
+          activeVoice = d.voices[i];
+          document.getElementById('avBar').style.display = 'block';
+          document.getElementById('avName').textContent = d.voices[i].name;
+          break;
+        }
+      }
+    }).catch(function(){});
+}, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Thu vien Python - khong can push len
+.venv/
+
+# File audio output
+outputs/
+uploads/
+voices/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Config ca nhan
+.voiceforge/
+
+# File log
+*.log
+
+# File tam thoi
+*.tmp
+*.bak

@@ -1,0 +1,8 @@
+﻿.venv/
+outputs/
+uploads/
+voices/
+__pycache__/
+*.pyc
+*.log
+VoiceForge_Setup.py
